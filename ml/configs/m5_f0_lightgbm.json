@@ -1,0 +1,64 @@
+{
+  "experiment_name": "m5_f0_lightgbm_features_v1",
+  "condition": "F0",
+  "algorithm": "LightGBM",
+  "seed": 42,
+  "matrix": "datasets/processed/m5_full_filtered_v1/matrices/m4_f0_features.csv.gz",
+  "matrix_root": "datasets/processed/m5_full_filtered_v1",
+  "status_manifest": "datasets/processed/m5_full_filtered_v1/extraction_status.csv.gz",
+  "split_manifest": "datasets/splits/m4_feature_dataset_patient_split.jsonl",
+  "raw_reference_matrix": "datasets/feature_matrices/m4_raw_features.csv.gz",
+  "schema": "reports/m4_feature_schema.csv",
+  "filter_config": "configs/filter_config.yaml",
+  "supplemental_feature_matrices": [
+    "datasets/processed/m5_full_filtered_v1/supplemental/m5_f0_leipzig_vt_features.csv.gz"
+  ],
+  "window_manifest": "datasets/splits/m5_raw_training_windows.jsonl.gz",
+  "label_codes": {
+    "rhythm": [0, 1, 2, 3, 4, 6],
+    "pvc": [0, 1],
+    "pac": [0, 1],
+    "bbb": [0, 1, 2],
+    "av_block": [0, 1, 2, 3, 4],
+    "st_elevation": [0, 1]
+  },
+  "excluded_label_codes": {"rhythm": [5]},
+  "binary_threshold": 0.5,
+  "missing_value_strategy": "median imputation fitted on known-label training rows only; features entirely missing in train are excluded and listed",
+  "class_weighting": "balanced inverse-frequency sample weights from known-label train rows only",
+  "sfs": {
+    "method": "train-only feature_importances_ prefilter, followed by greedy forward sequential feature selection",
+    "prefilter_features": 20,
+    "selected_features": 8,
+    "cv": "2-fold GroupKFold using dataset-scoped patient IDs, training split only",
+    "scoring": "macro F1 over classes represented in task training set",
+    "estimator": {
+      "n_estimators": 32,
+      "num_leaves": 7,
+      "learning_rate": 0.08,
+      "subsample": 0.85,
+      "subsample_freq": 1,
+      "colsample_bytree": 0.85,
+      "reg_lambda": 1.0,
+      "n_jobs": 2
+    }
+  },
+  "model": {
+    "n_estimators": 250,
+    "num_leaves": 15,
+    "learning_rate": 0.05,
+    "subsample": 0.9,
+    "subsample_freq": 1,
+    "colsample_bytree": 0.9,
+    "reg_lambda": 1.0,
+    "n_jobs": 8
+  },
+  "label_space": {
+    "rhythm": ["NSR", "SINUS_TACHYCARDIA", "SINUS_BRADYCARDIA", "SVT", "VT", "AFIB"],
+    "pvc": ["Absent", "Present"],
+    "pac": ["Absent", "Present"],
+    "bbb": ["None", "RBBB", "LBBB"],
+    "av_block": ["None", "First-degree", "Mobitz-I", "Mobitz-II", "Complete"],
+    "st_elevation": ["Absent", "Present"]
+  }
+}

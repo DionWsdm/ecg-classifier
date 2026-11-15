@@ -1,0 +1,59 @@
+version: 1
+status: candidate_for_signal_level_pilot_review_not_final_research_parameters
+description: >-
+  Compare F0/F1/F2 on identical raw windows. Shared numerical parameters are
+  held fixed across variants; family-specific order/length/attenuation are
+  explicit because they are not interchangeable between filter families.
+shared:
+  sampling_rate_policy: source_header_native_hz
+  low_cutoff_hz: 0.05
+  high_cutoff_hz: 40.0
+  zero_phase: true
+  zero_phase_method: forward_backward
+  edge_handling:
+    method: odd_reflection
+    pad_duration_seconds: 3.0
+  signal_units: mV
+  input_layout: [12, samples]
+  filter_before_resampling: true
+filters:
+  F0:
+    name: IIR Butterworth Zero-Phase
+    family: butterworth_iir
+    order: 4
+    representation: second_order_sections
+    implementation: scipy.signal.sosfiltfilt
+  F1:
+    name: FIR Blackman
+    family: blackman_window_fir
+    numtaps: 501
+    fir_order: 500
+    window: blackman
+    implementation: scipy.signal.filtfilt
+    nominal_blackman_sidelobe_attenuation_db: 74.0
+    candidate_rationale: >-
+      Odd 501-tap candidate keeps filtering computationally bounded for a
+      10-second window. Its low-cutoff transition is much wider than 0.05 Hz;
+      measure response and edge sensitivity before considering it for research.
+  F2:
+    name: IIR Chebyshev Type II Zero-Phase
+    family: chebyshev_type_ii_iir
+    order: 4
+    stopband_attenuation_db: 74.0
+    representation: second_order_sections
+    implementation: scipy.signal.sosfiltfilt
+pilot:
+  selection_rule: fixed_existing_example_one_per_available_dataset_no_outcome_based_selection
+  records:
+    - dataset: shaoxing
+      record_id: JS00001
+      header: datasets/raw/shaoxing/WFDBRecords/01/010/JS00001.hea
+    - dataset: leipzig
+      record_id: x001
+      header: datasets/raw/leipzig/x001.hea
+    - dataset: ptb_xl
+      record_id: 00001_hr
+      header: datasets/raw/ptb_xl/records500/00000/00001_hr.hea
+  duration_seconds: 10.0
+  detection_lead_policy: all_12_leads
+  edge_change_measure_seconds: 0.5

@@ -1,0 +1,25 @@
+{
+  "status": "configuration_only_no_training_in_m4",
+  "seed": 42,
+  "batch_size": 32,
+  "epochs": 30,
+  "optimizer": "AdamW",
+  "learning_rate": 0.001,
+  "weight_decay": 0.0001,
+  "scheduler": "CosineAnnealingLR",
+  "loss": "masked_multitask",
+  "loss_weights": {
+    "rhythm": 1.0,
+    "pvc": 1.0,
+    "pac": 1.0,
+    "bbb": 1.0,
+    "av_block": 1.0,
+    "st_elevation": 1.0
+  },
+  "binary_logit_threshold_for_initial_evaluation": 0.0,
+  "num_workers": 0,
+  "checkpoint_directory": "checkpoints/m4_raw_baseline",
+  "save_best_validation_macro_f1": true,
+  "resume_supported": true,
+  "full_training_authorized": false
+}

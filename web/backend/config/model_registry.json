@@ -1,0 +1,161 @@
+{
+  "selection_basis": "validation_metrics",
+  "test_metrics_used_for_selection": false,
+  "heads": {
+    "rhythm": {
+      "condition": "F0",
+      "algorithm": "LightGBM",
+      "task": "rhythm",
+      "run_id": "run_20261107T103722Z",
+      "validation_macro_f1": 0.8592091608813934,
+      "validation_macro_f1_all_schema_classes": 0.7160076340678279,
+      "test_macro_f1": 0.8762717906388665,
+      "supported_class_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "unsupported_class_indices": [],
+      "model_path": "checkpoints/m5_f0_lightgbm/run_20261107T103722Z/models/F0_LightGBM_rhythm.joblib",
+      "selected_features_path": "checkpoints/m5_f0_lightgbm/run_20261107T103722Z/models/F0_LightGBM_rhythm_selected_features.json",
+      "candidate_source_validation_csv": "reports/validation_metrics/F0/LightGBM/20261107T103722Z.csv",
+      "candidate_source_test_csv": "reports/test_metrics/F0/LightGBM/20261107T103722Z.csv",
+      "class_names": [
+        "NSR",
+        "Sinus tachycardia",
+        "Sinus bradycardia",
+        "SVT",
+        "VT",
+        "AFIB"
+      ],
+      "selection_rule": "maximum supported training classes, then highest validation macro_f1; test score is reporting only"
+    },
+    "pvc": {
+      "condition": "F2",
+      "algorithm": "RandomForest",
+      "task": "pvc",
+      "run_id": "run_20261108T152251Z",
+      "validation_macro_f1": 0.6124439415424476,
+      "validation_macro_f1_all_schema_classes": 0.6124439415424476,
+      "test_macro_f1": 0.5364440321583179,
+      "supported_class_indices": [
+        0,
+        1
+      ],
+      "unsupported_class_indices": [],
+      "model_path": "checkpoints/m5_f2_randomforest/run_20261108T152251Z/models/F2_RandomForest_pvc.joblib",
+      "selected_features_path": "checkpoints/m5_f2_randomforest/run_20261108T152251Z/models/F2_RandomForest_pvc_selected_features.json",
+      "candidate_source_validation_csv": "reports/validation_metrics/F2/RandomForest/20261108T152251Z.csv",
+      "candidate_source_test_csv": "reports/test_metrics/F2/RandomForest/20261108T152251Z.csv",
+      "class_names": [
+        "Absent",
+        "Present"
+      ],
+      "selection_rule": "maximum supported training classes, then highest validation macro_f1; test score is reporting only"
+    },
+    "pac": {
+      "condition": "F1",
+      "algorithm": "LightGBM",
+      "task": "pac",
+      "run_id": "run_20261108T085103Z",
+      "validation_macro_f1": 0.6328558630757234,
+      "validation_macro_f1_all_schema_classes": 0.6328558630757234,
+      "test_macro_f1": 0.6456115371248903,
+      "supported_class_indices": [
+        0,
+        1
+      ],
+      "unsupported_class_indices": [],
+      "model_path": "checkpoints/m5_f1_lightgbm/run_20261108T085103Z/models/F1_LightGBM_pac.joblib",
+      "selected_features_path": "checkpoints/m5_f1_lightgbm/run_20261108T085103Z/models/F1_LightGBM_pac_selected_features.json",
+      "candidate_source_validation_csv": "reports/validation_metrics/F1/LightGBM/20261108T085103Z.csv",
+      "candidate_source_test_csv": "reports/test_metrics/F1/LightGBM/20261108T085103Z.csv",
+      "class_names": [
+        "Absent",
+        "Present"
+      ],
+      "selection_rule": "maximum supported training classes, then highest validation macro_f1; test score is reporting only"
+    },
+    "bbb": {
+      "condition": "F1",
+      "algorithm": "RandomForest",
+      "task": "bbb",
+      "run_id": "run_20261108T085735Z",
+      "validation_macro_f1": 0.9225761587079532,
+      "validation_macro_f1_all_schema_classes": 0.9225761587079532,
+      "test_macro_f1": 0.941314596690268,
+      "supported_class_indices": [
+        0,
+        1,
+        2
+      ],
+      "unsupported_class_indices": [],
+      "model_path": "checkpoints/m5_f1_randomforest/run_20261108T085735Z/models/F1_RandomForest_bbb.joblib",
+      "selected_features_path": "checkpoints/m5_f1_randomforest/run_20261108T085735Z/models/F1_RandomForest_bbb_selected_features.json",
+      "candidate_source_validation_csv": "reports/validation_metrics/F1/RandomForest/20261108T085735Z.csv",
+      "candidate_source_test_csv": "reports/test_metrics/F1/RandomForest/20261108T085735Z.csv",
+      "class_names": [
+        "None",
+        "RBBB",
+        "LBBB"
+      ],
+      "selection_rule": "maximum supported training classes, then highest validation macro_f1; test score is reporting only"
+    },
+    "av_block": {
+      "condition": "F0",
+      "algorithm": "XGBoost",
+      "task": "av_block",
+      "run_id": "run_20261107T103216Z",
+      "validation_macro_f1": 0.5090544399538255,
+      "validation_macro_f1_all_schema_classes": 0.4072435519630604,
+      "test_macro_f1": 0.6210514924997497,
+      "supported_class_indices": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "unsupported_class_indices": [
+        3
+      ],
+      "model_path": "checkpoints/m5_f0_xgboost/run_20261107T103216Z/models/F0_XGBoost_av_block.joblib",
+      "selected_features_path": "checkpoints/m5_f0_xgboost/run_20261107T103216Z/models/F0_XGBoost_av_block_selected_features.json",
+      "candidate_source_validation_csv": "reports/validation_metrics/F0/XGBoost/20261107T103216Z.csv",
+      "candidate_source_test_csv": "reports/test_metrics/F0/XGBoost/20261107T103216Z.csv",
+      "class_names": [
+        "None",
+        "First-degree AV block",
+        "Mobitz I",
+        "Mobitz II",
+        "Complete AV block"
+      ],
+      "selection_rule": "maximum supported training classes, then highest validation macro_f1; test score is reporting only"
+    },
+    "st_elevation": {
+      "condition": "F1",
+      "algorithm": "RandomForest",
+      "task": "st_elevation",
+      "run_id": "run_20261108T085735Z",
+      "validation_macro_f1": 0.8575687351586416,
+      "validation_macro_f1_all_schema_classes": 0.8575687351586416,
+      "test_macro_f1": 0.8729866600790515,
+      "supported_class_indices": [
+        0,
+        1
+      ],
+      "unsupported_class_indices": [],
+      "model_path": "checkpoints/m5_f1_randomforest/run_20261108T085735Z/models/F1_RandomForest_st_elevation.joblib",
+      "selected_features_path": "checkpoints/m5_f1_randomforest/run_20261108T085735Z/models/F1_RandomForest_st_elevation_selected_features.json",
+      "candidate_source_validation_csv": "reports/validation_metrics/F1/RandomForest/20261108T085735Z.csv",
+      "candidate_source_test_csv": "reports/test_metrics/F1/RandomForest/20261108T085735Z.csv",
+      "class_names": [
+        "Absent",
+        "Present"
+      ],
+      "selection_rule": "maximum supported training classes, then highest validation macro_f1; test score is reporting only"
+    }
+  }
+}

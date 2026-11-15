@@ -1,0 +1,13 @@
+{
+  "source_manifest": "datasets/splits/m3_patient_split_record_id_proxy.jsonl",
+  "output_manifest": "datasets/splits/m4_baseline_raw_patient_split.jsonl",
+  "seed": 42,
+  "ratios": {"train": 0.70, "validation": 0.15, "test": 0.15},
+  "reuse_existing_assignments": true,
+  "split_key": ["dataset", "patient_id"],
+  "patient_id_sources": {
+    "SHAOXING": "WFDB header record_id proxy per project-owner instruction",
+    "LEIPZIG": "source subject_id metadata",
+    "PTB_XL": "source patient_id metadata"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "seed": 42,
+  "ratios": {
+    "train": 0.70,
+    "validation": 0.15,
+    "test": 0.15
+  },
+  "datasets": ["shaoxing", "leipzig", "ptb_xl"],
+  "output_manifest": "datasets/splits/m3_patient_split_record_id_proxy.jsonl",
+  "patient_id_sources": {
+    "shaoxing": "record_id parsed from each WFDB header; assigned as patient_id by project-owner instruction",
+    "leipzig": "subject_id from dataset metadata",
+    "ptb_xl": "patient_id from ptbxl_database.csv"
+  }
+}
