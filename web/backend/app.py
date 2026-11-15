@@ -155,6 +155,26 @@ def demo_signal() -> dict[str, Any]:
     }
 
 
+@app.post("/api/predict/demo")
+def predict_demo() -> dict[str, Any]:
+    try:
+        _source, signal, fs = _find_demo_record()
+        by_condition = _to_feature_map(signal, fs)
+        indices = np.linspace(0, signal.shape[1] - 1, 700, dtype=int)
+        return _predict(by_condition, "training_demo", {
+            "sampling_rate_hz": fs,
+            "sample_count": signal.shape[1],
+            "duration_seconds": signal.shape[1] / fs,
+            "lead_order": list(LEAD_ORDER),
+            "display_lead": "II",
+            "display_trace": np.round(signal[1, indices], 5).tolist(),
+            "units": "mV",
+            "filtering": list(FEATURES_BY_CONDITION),
+        })
+    except Exception as error:
+        raise HTTPException(status_code=422, detail=f"Could not classify the bundled training-set ECG: {error}") from error
+
+
 def _to_feature_map(signal: np.ndarray, fs: float) -> dict[str, dict[str, float | None]]:
     if signal.shape != (12, TARGET_SAMPLES):
         raise ValueError(f"Expected signal shape (12, {TARGET_SAMPLES}), got {signal.shape}")
