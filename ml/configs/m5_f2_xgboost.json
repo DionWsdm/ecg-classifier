@@ -1,5 +1,5 @@
 {
-  "experiment_name": "m5_f2_xgboost_features_v1",
+  "experiment_name": "m5_f2_xgboost_features_v2_matched_leipzig_vt",
   "condition": "F2",
   "algorithm": "XGBoost",
   "seed": 42,
@@ -8,6 +8,7 @@
   "status_manifest": "datasets/processed/m5_full_filtered_v1/extraction_status.csv.gz",
   "split_manifest": "datasets/splits/m4_feature_dataset_patient_split.jsonl",
   "raw_reference_matrix": "datasets/feature_matrices/m4_raw_features.csv.gz",
+  "supplemental_feature_matrices": ["datasets/processed/m5_full_filtered_v1/supplemental/m5_f2_leipzig_vt_features.csv.gz"],
   "schema": "reports/m4_feature_schema.csv",
   "filter_config": "configs/filter_config.yaml",
   "window_manifest": "datasets/splits/m5_raw_training_windows.jsonl.gz",

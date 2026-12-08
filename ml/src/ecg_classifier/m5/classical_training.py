@@ -8,6 +8,7 @@ import hashlib
 import json
 import math
 import time
+import warnings
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -207,8 +208,7 @@ def load_and_validate_filter(config: dict[str, Any], root: Path = PROJECT_ROOT) 
     # Add separately generated feature rows for complete, annotated Leipzig VT windows.
     # They are M5-only samples; the M4 feature matrices and labels remain untouched.
     supplementary_paths = [root / path for path in config.get("supplemental_feature_matrices", [])]
-    if supplementary_paths and condition != "F0":
-        raise ValueError(f"supplemental feature rows are not configured for {condition}; do not mix another filter's features")
+    supplemental_matrix_hashes: dict[str, str] = {}
     expected_vt_segments: dict[str, dict[str, Any]] = {}
     if supplementary_paths:
         if not windows_path.is_file():
@@ -219,12 +219,19 @@ def load_and_validate_filter(config: dict[str, Any], root: Path = PROJECT_ROOT) 
                     continue
                 window = json.loads(line)
                 if window["dataset"].upper() == "LEIPZIG" and int(window["labels"]["rhythm"]) == 4:
+                    record_key = ("LEIPZIG", str(window["record_id"]))
+                    assignment = assignments.get(record_key)
+                    if assignment is None:
+                        raise ValueError(f"Leipzig VT window record is absent from the approved M4 manifest: {record_key}")
+                    if (str(assignment["patient_id"]) != str(window["patient_id"])
+                            or assignment["split"] != window["split"]):
+                        raise ValueError(f"Leipzig VT window patient/split differs from the approved M4 assignment: {window['segment_id']}")
                     expected_vt_segments[window["segment_id"]] = window
         found_vt_segments: set[str] = set()
         expected_filter_hash = _sha256(root / config["filter_config"])
         for extra_path in supplementary_paths:
             if not extra_path.is_file():
-                raise FileNotFoundError(f"run scripts/prepare_m5_f0_vt_features.py first; supplemental matrix missing: {extra_path}")
+                raise FileNotFoundError(f"run scripts/prepare_m5_f0_vt_features.py --filter-variant {condition} first; supplemental matrix missing: {extra_path}")
             with gzip.open(extra_path, "rt", encoding="utf-8", newline="") as stream:
                 reader = csv.DictReader(stream)
                 required = set(feature_columns) | {"filter_variant", "filter_config_sha256", "dataset", "record_id", "segment_id", "patient_id", "split", "window_start_seconds", *(f"label_{h}" for h in HEADS)}
@@ -257,6 +264,7 @@ def load_and_validate_filter(config: dict[str, Any], root: Path = PROJECT_ROOT) 
                     dataset_counts["LEIPZIG"] += 1
                     split_counts[row["split"]] += 1
                     found_vt_segments.add(segment)
+            supplemental_matrix_hashes[extra_path.relative_to(root).as_posix()] = _sha256(extra_path)
         if found_vt_segments != set(expected_vt_segments):
             raise ValueError(f"Leipzig VT feature coverage mismatch: expected {len(expected_vt_segments)}, got {len(found_vt_segments)}")
     meta = tuple(metadata)
@@ -285,6 +293,7 @@ def load_and_validate_filter(config: dict[str, Any], root: Path = PROJECT_ROOT) 
         "split_counts": dict(split_counts), "sampling_rates": {k: dict(v) for k, v in sampling_rates.items()}, "patient_counts": {
             split: len({(meta[i]["dataset"], meta[i]["patient_id"]) for i in ix}) for split, ix in indices.items()
         }, "patient_leakage": 0, "feature_missing_counts": feature_missing, "matrix_sha256": _sha256(matrix_path),
+        "supplemental_matrix_hashes": supplemental_matrix_hashes,
         "schema_sha256": _sha256(schema_path), "manifest_sha256": _sha256(manifest_path),
         "filter_config_sha256": expected_filter_hash, "condition": condition,
     }
@@ -347,6 +356,17 @@ def _new_estimator(algorithm: str, n_classes: int, params: dict[str, Any], seed:
     raise ValueError(f"unsupported M5 algorithm: {algorithm}")
 
 
+def _model_prediction(model: Any, method: str, values: np.ndarray) -> np.ndarray:
+    """Call sklearn-style prediction while suppressing LightGBM's benign ndarray-name warning."""
+    with warnings.catch_warnings():
+        warnings.filterwarnings(
+            "ignore",
+            message=r"X does not have valid feature names, but LGBMClassifier was fitted with feature names",
+            category=UserWarning,
+        )
+        return getattr(model, method)(values)
+
+
 def _balanced_sample_weights(y: np.ndarray, classes: np.ndarray) -> np.ndarray:
     counts = Counter(int(v) for v in y)
     k = len(classes)
@@ -407,7 +427,7 @@ def _grouped_forward_sfs(
                 model = _new_estimator(algorithm, len(classes), params, seed)
                 model.fit(X[train_ix][:, subset], encoded[train_ix],
                           sample_weight=_balanced_sample_weights(encoded[train_ix], np.arange(len(classes))))
-                pred = model.predict(X[valid_ix][:, subset]).astype(int)
+                pred = _model_prediction(model, "predict", X[valid_ix][:, subset]).astype(int)
                 scores.append(f1_score(encoded[valid_ix], pred, labels=np.arange(len(classes)), average="macro", zero_division=0))
             scored.append((float(np.mean(scores)), candidate))
         scored.sort(key=lambda item: (-item[0], item[1]))
@@ -606,7 +626,7 @@ def train_classical_condition(config_path: Path, run_dir: Path, algorithm: str,
             model = _new_estimator(algorithm, len(supported), config["model"], seed)
             model.fit(X_train[smoke_train], y_train[smoke_train], sample_weight=_balanced_sample_weights(y_train[smoke_train], np.arange(len(supported))))
             if len(X_val):
-                probs = model.predict_proba(X_val[:min(128, len(X_val))])
+                probs = _model_prediction(model, "predict_proba", X_val[:min(128, len(X_val))])
                 if probs.shape[1] != len(supported) or not np.isfinite(probs).all():
                     raise ValueError(f"smoke probability output mismatch for {head}")
             print(f"smoke passed: {head}, train_rows={len(smoke_train)}, known_validation={len(validation_ix)}, classes={supported.tolist()}", flush=True)
@@ -614,6 +634,12 @@ def train_classical_condition(config_path: Path, run_dir: Path, algorithm: str,
 
         patient_groups = np.asarray([f"{data['metadata'][i]['dataset']}::{data['metadata'][i]['patient_id']}" for i in train_ix])
         sfs_cfg = config["sfs"]
+        print(
+            f"{condition}/{algorithm}/{head}: starting train-only grouped SFS; "
+            f"training_rows={len(train_ix)}, patient_groups={len(set(patient_groups))}, "
+            f"steps={int(sfs_cfg['selected_features'])}",
+            flush=True,
+        )
         prefilter = _feature_prefilter(X_train, y_train, sfs_cfg["estimator"], seed,
                                        int(sfs_cfg["prefilter_features"]), algorithm)
         selected_local, sfs_trace = _grouped_forward_sfs(
@@ -634,6 +660,7 @@ def train_classical_condition(config_path: Path, run_dir: Path, algorithm: str,
                      "imputer": imputer, "model": final_model, "class_codes": supported,
                      "class_names": label_space[head], "threshold": float(config["binary_threshold"]),
                      "config": config, "matrix_sha256": data["matrix_sha256"],
+                     "supplemental_matrix_hashes": data["supplemental_matrix_hashes"],
                      "split_manifest_sha256": data["manifest_sha256"]}, model_path)
         selection_path = models_root / f"{condition}_{algorithm}_{head}_selected_features.json"
         selection_path.write_text(json.dumps({
@@ -652,7 +679,7 @@ def train_classical_condition(config_path: Path, run_dir: Path, algorithm: str,
             X_split = X_val[:, selected_local] if split == "validation" else X_test[:, selected_local]
             y_original = target[indices]
             y_encoded = np.searchsorted(supported, y_original)
-            probabilities_encoded = final_model.predict_proba(X_split)
+            probabilities_encoded = _model_prediction(final_model, "predict_proba", X_split)
             if class_counts[head] == 2:
                 prediction_encoded = (probabilities_encoded[:, 1] >= float(config["binary_threshold"])).astype(np.int64)
             else:
@@ -686,6 +713,7 @@ def train_classical_condition(config_path: Path, run_dir: Path, algorithm: str,
         experiment_rows.append({
             "experiment_id": f"{run_dir.name}_{head}", "condition": condition, "algorithm": algorithm, "task": head,
             "seed": seed, "status": "complete", "matrix_sha256": data["matrix_sha256"], "feature_schema_sha256": data["schema_sha256"],
+            "supplemental_matrix_hashes_json": json.dumps(data["supplemental_matrix_hashes"], sort_keys=True),
             "split_manifest_sha256": data["manifest_sha256"], "filter_config_sha256": data["filter_config_sha256"],
             "hyperparameters_json": json.dumps(config["model"], sort_keys=True),
             "missing_value_strategy": config["missing_value_strategy"], "class_imbalance_strategy": config["class_weighting"],
@@ -710,6 +738,7 @@ def train_classical_condition(config_path: Path, run_dir: Path, algorithm: str,
                 "runtime_seconds": time.perf_counter() - run_started, "records_by_split": data["split_counts"],
                 "patients_by_split": data["patient_counts"], "feature_count": len(data["feature_columns"]),
                 "matrix_sha256": data["matrix_sha256"], "schema_sha256": data["schema_sha256"],
+                "supplemental_matrix_hashes": data["supplemental_matrix_hashes"],
                 "manifest_sha256": data["manifest_sha256"], "filter_config_sha256": data["filter_config_sha256"],
                 "config_path": config_path.relative_to(PROJECT_ROOT).as_posix(),
                 "unsupported_classes": {head: [i for i in range(class_counts[head]) if not np.any(data["y"][head][data["indices"]["train"]] == i)] for head in HEADS}}
@@ -753,7 +782,7 @@ def write_classical_summaries(run_dir: Path) -> None:
     lines = [
         f"# M5 Training Summary — {metadata['condition']} + {metadata['algorithm']}", "",
         f"Run: `{run_dir.name}`; status: **{metadata['status']}**.",
-        "All six classification tasks use the approved M4 patient split and feature schema. No feature extraction was performed.",
+        "All six classification tasks use the approved M4 patient split and feature schema. Training consumes precomputed features; M4 core matrices remain unchanged. Any separate M5 supplemental VT matrix is identified by SHA-256 below.",
         "Median imputation and class weights are fit from known-label training rows only. Sequential feature selection uses train-only GroupKFold by dataset-scoped patient.", "",
         "## Data coverage", "",
         f"- Records: {audit['records']:,}; features before selection: {audit['feature_count']}; missing feature cells: {audit['feature_missing_cells']:,}.",
@@ -763,9 +792,9 @@ def write_classical_summaries(run_dir: Path) -> None:
         "- Unknown labels remain excluded per task; validation and test are not used to fit imputation or SFS.", "",
         "- Unsupported train classes are recorded in the experiment manifest and run metadata; their per-class metrics remain undefined when validation/test support is zero.",
     ]
-    if metadata["condition"] in {"F1", "F2"} and not run_config.get("supplemental_feature_matrices"):
+    if not run_config.get("supplemental_feature_matrices"):
         lines.append(
-            f"- {metadata['condition']} has no condition-specific Leipzig VT episode-window feature matrix configured; the F0 supplemental VT features were not reused. Rhythm VT may therefore be unsupported in this condition."
+            f"- {metadata['condition']} has no condition-specific Leipzig VT episode-window feature matrix configured; features from another filter condition are never reused. Rhythm VT may therefore be unsupported in this condition."
         )
     lines.extend([
         "", "## Validation and test metrics", "",
@@ -783,6 +812,7 @@ def write_classical_summaries(run_dir: Path) -> None:
         f"- Seed: {metadata['seed']}; runtime: {metadata['runtime_seconds']:.1f} seconds.",
         f"- Config: `{metadata['config_path']}`.",
         f"- Feature matrix SHA-256: `{metadata['matrix_sha256']}`.",
+        f"- Supplemental feature matrix SHA-256: `{json.dumps(metadata.get('supplemental_matrix_hashes', {}), sort_keys=True)}`.",
         f"- M4 split manifest SHA-256: `{metadata['manifest_sha256']}`.",
         f"- Filter config SHA-256: `{metadata['filter_config_sha256']}`.",
         "- This is a baseline run. Test metrics are final evaluation only and are not used for model selection.", "",

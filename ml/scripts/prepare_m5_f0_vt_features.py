@@ -1,4 +1,4 @@
-"""Create M5-only F0 feature rows for annotated Leipzig VT windows.
+"""Create M5-only, filter-specific feature rows for Leipzig VT windows.
 
 The M4 feature matrices are immutable. This writes a separate supplemental
 matrix from original WFDB samples for complete 10-second VT episode windows.
@@ -28,7 +28,10 @@ from scripts.extract_filtered_feature_variants_full import FEATURES
 DEFAULT_WINDOWS = ROOT / "datasets/splits/m5_raw_training_windows.jsonl.gz"
 DEFAULT_SCHEMA = ROOT / "reports/m4_feature_schema.csv"
 DEFAULT_CONFIG = ROOT / "configs/filter_config.yaml"
-DEFAULT_OUTPUT = ROOT / "datasets/processed/m5_full_filtered_v1/supplemental/m5_f0_leipzig_vt_features.csv.gz"
+DEFAULT_OUTPUTS = {
+    variant: ROOT / f"datasets/processed/m5_full_filtered_v1/supplemental/m5_{variant.lower()}_leipzig_vt_features.csv.gz"
+    for variant in ("F0", "F1", "F2")
+}
 
 
 def sha256(path: Path) -> str:
@@ -45,8 +48,13 @@ def feature_schema(path: Path) -> list[str]:
         return [r["feature_column"] for r in csv.DictReader(stream) if r["included_in_matrix"].lower() == "true"]
 
 
-def build(output_path: Path = DEFAULT_OUTPUT, windows_path: Path = DEFAULT_WINDOWS,
-          schema_path: Path = DEFAULT_SCHEMA, config_path: Path = DEFAULT_CONFIG) -> dict:
+def build(output_path: Path | None = None, windows_path: Path = DEFAULT_WINDOWS,
+          schema_path: Path = DEFAULT_SCHEMA, config_path: Path = DEFAULT_CONFIG,
+          filter_variant: str = "F0") -> dict:
+    filter_variant = filter_variant.upper()
+    if filter_variant not in DEFAULT_OUTPUTS:
+        raise ValueError(f"unsupported filter variant: {filter_variant}")
+    output_path = output_path or DEFAULT_OUTPUTS[filter_variant]
     if output_path.exists():
         raise FileExistsError(f"refusing to overwrite M5 supplemental features: {output_path}")
     windows = [r for r in read_rows(windows_path) if r["dataset"].upper() == "LEIPZIG" and int(r["labels"]["rhythm"]) == 4]
@@ -89,8 +97,8 @@ def build(output_path: Path = DEFAULT_OUTPUT, windows_path: Path = DEFAULT_WINDO
             raw = np.stack(raw_leads)
             if raw.shape != (12, n_samples) or not np.isfinite(raw).all():
                 raise ValueError(f"invalid source window samples for {row['segment_id']}")
-            filtered = apply_filter_variant(raw, fs, "F0", filter_config)
-            out = {"filter_variant": "F0", "filter_config_sha256": config_hash,
+            filtered = apply_filter_variant(raw, fs, filter_variant, filter_config)
+            out = {"filter_variant": filter_variant, "filter_config_sha256": config_hash,
                    "dataset": "LEIPZIG", "record_id": row["record_id"], "segment_id": row["segment_id"],
                    "patient_id": row["patient_id"], "patient_id_source": row["patient_id_source"],
                    "split": row["split"], "record_valid": "True", "sampling_rate_hz": fs,
@@ -115,20 +123,24 @@ def build(output_path: Path = DEFAULT_OUTPUT, windows_path: Path = DEFAULT_WINDO
                 raise ValueError(f"unexpected non-rhythm label in {row['segment_id']}")
             writer.writerow(out)
             count += 1
-            print(f"F0 Leipzig VT windows: {count}/{len(windows)}", flush=True)
+            print(f"{filter_variant} Leipzig VT windows: {count}/{len(windows)}", flush=True)
     return {"output": output_path.relative_to(ROOT).as_posix(), "rows": count,
+            "filter_variant": filter_variant,
             "source_windows_sha256": sha256(windows_path), "schema_sha256": sha256(schema_path),
             "filter_config_sha256": config_hash}
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument("--filter-variant", choices=tuple(DEFAULT_OUTPUTS), default="F0")
+    parser.add_argument("--output", type=Path, help="optional explicit output path; existing files are never overwritten")
     parser.add_argument("--windows", type=Path, default=DEFAULT_WINDOWS)
     parser.add_argument("--schema", type=Path, default=DEFAULT_SCHEMA)
     parser.add_argument("--filter-config", type=Path, default=DEFAULT_CONFIG)
     args = parser.parse_args()
-    print(json.dumps(build(args.output, args.windows, args.schema, args.filter_config), indent=2))
+    output = args.output or DEFAULT_OUTPUTS[args.filter_variant]
+    print(json.dumps(build(output, args.windows, args.schema, args.filter_config,
+                           filter_variant=args.filter_variant), indent=2))
 
 
 if __name__ == "__main__":
