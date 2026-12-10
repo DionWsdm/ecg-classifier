@@ -75,4 +75,4 @@ python scripts/prepare_m4_baseline.py
 python scripts/validate_m4_manifest.py
 ```
 
-M4 reuses the approved patient-level assignments in `datasets/splits/m3_patient_split_record_id_proxy.jsonl` and writes a label-enriched manifest to `datasets/splits/m4_baseline_raw_patient_split.jsonl`. The loader rereads raw WFDB sources without filtering, resamples to 500 Hz, and uses the approved train-only per-lead normalization statistics; existing M3 signal arrays and feature outputs are not model inputs or overwritten. M4 audit, label mapping, split distribution, and model summaries are in `reports/m4_*.md`. PyTorch model/loss tests require the optional `requirements-training.txt` dependency. No training is run in M4.
+The feature-dataset preparation script reuses the approved patient assignments in `datasets/splits/m3_patient_split_record_id_proxy.jsonl` and writes a label-enriched manifest to `datasets/splits/m4_baseline_raw_patient_split.jsonl`. It prepares feature tables and reports from existing source outputs; it does not train a raw-signal ResNet model. Audit, label-mapping, and split reports are written under `reports/`.

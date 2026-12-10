@@ -112,7 +112,6 @@ def prepare() -> dict[str, Any]:
         PROJECT_ROOT / "reports/m4_audit.md",
         PROJECT_ROOT / "reports/m4_label_mapping.md",
         PROJECT_ROOT / "reports/m4_split_summary.md",
-        PROJECT_ROOT / "reports/m4_model_summary.md",
     ]
     protected_outputs = [output_path, *report_paths]
     if any(path.exists() for path in protected_outputs):
@@ -367,24 +366,6 @@ def write_reports(data: dict[str, Any]) -> None:
             split_md.append("")
     split_md += ["The split manifest is representation-independent and can be joined by `(dataset, record_id)` for RAW, F0, F1, and F2 experiments. The M4 copy adds labels and raw-source paths while preserving every source assignment.", ""]
     (root / "m4_split_summary.md").write_text("\n".join(split_md), encoding="utf-8")
-
-    model_md = [
-        "# M4 Baseline Model Summary", "", "## Architecture", "",
-        "The implementation is a shared ResNet-18-style 1D convolutional backbone (stem plus four residual stages, `[2, 2, 2, 2]` basic blocks), global average pooling, dropout, and six independent heads. Model input is `[B, 12, 5000]`; logits have widths 7, 1, 1, 3, 5, and 1 for rhythm, PVC, PAC, BBB, AV block, and ST elevation. Binary outputs remain logits for BCE-with-logits loss.", "",
-        "## RAW signal path", "",
-        "The loader rereads original WFDB recordings, keeps the source signal unfiltered, converts lead units to mV, selects canonical lead order, performs 10-second windowing/resampling to 500 Hz, applies the M3 quality gate, and uses the existing train-only per-lead statistics in `configs/preprocessing.json`. Those statistics were fitted on filtered M3 train arrays and reused on the RAW input; this potential scale mismatch must be reviewed before full training. The loader does not read the filtered M3 `.npy` cache or manual feature CSV.", "",
-        "## Missing-label objective and evaluation", "",
-        "Cross-entropy is used for Rhythm/BBB/AV Block and BCE-with-logits for PVC/PAC/ST. Each head averages only known targets (`!= -1`); active head losses are combined using configured weights. A head with no known labels contributes a differentiable zero. Evaluation excludes UNKNOWN and returns macro-F1, per-class precision, recall/sensitivity, specificity, support, confusion matrix, and one-vs-rest AUROC/AUPRC where mathematically defined. Binary initial threshold is zero logit (probability 0.5); threshold tuning is not performed in M4.", "",
-        "## Configuration and validation", "",
-        "- `configs/m4_model.json`: input representation and architecture.",
-        "- `configs/m4_split.json`: source split, seed, ratios, and reuse policy.",
-        "- `configs/m4_training.json`: explicit future training hyperparameters; `full_training_authorized=false`.",
-        "- `requirements-training.txt`: optional PyTorch dependency; not installed during this audit.",
-        "- Checkpoint helper saves model/optimizer/epoch/config/validation metrics and refuses overwrite.",
-        "", "Full training is not performed. Some binary heads currently have positive-only supervision because confirmed negatives are unavailable; this must be resolved before meaningful training/evaluation. Per-dataset label coverage is in `m4_split_summary.md`.", "",
-    ]
-    (root / "m4_model_summary.md").write_text("\n".join(model_md), encoding="utf-8")
-
 
 def main() -> None:
     result = prepare()

@@ -1,0 +1,32 @@
+{
+  "analysis_name": "paired_filter_signal_quality_pilot_v1",
+  "split_manifest": "datasets/splits/m4_feature_dataset_patient_split.jsonl",
+  "split": "train",
+  "seed": 20261209,
+  "records_per_dataset": {
+    "SHAOXING": 30,
+    "PTB_XL": 30,
+    "LEIPZIG": "all_available_train_patients"
+  },
+  "one_record_per_dataset_scoped_patient": true,
+  "selection_method": "SHA-256 rank of dataset, patient_id, record_id, and fixed seed; no outcome or filter-metric selection",
+  "window_start_seconds": 0.0,
+  "window_duration_seconds": 10.0,
+  "lead_order": ["I", "II", "III", "aVR", "aVL", "aVF", "V1", "V2", "V3", "V4", "V5", "V6"],
+  "bootstrap_replicates": 2000,
+  "confidence_level": 0.95,
+  "bootstrap_seed": 20261209,
+  "baseline_wander_band_hz": [0.1, 0.5],
+  "high_frequency_band_hz": [40.0, 100.0],
+  "qrs_peak_match_tolerance_ms": 50.0,
+  "qrs_morphology_window_ms": [-120.0, 120.0],
+  "qrs_amplitude_window_ms": [-80.0, 80.0],
+  "snr": {
+    "status": "not_estimated",
+    "reason": "No clean reference ECG or independently measured noise-only reference is available; filter residual is not treated as noise."
+  },
+  "pr_qt": {
+    "status": "not_estimated",
+    "reason": "The current feature pipeline does not delineate P/T boundaries; no validated PR/QT reference annotations are available for this pilot."
+  }
+}

@@ -180,7 +180,7 @@ def build_manifest() -> dict[str, Any]:
     md += [
         "## Conflicts and limitations", "",
         f"PTB-XL NORM/direct-positive conflicts retained as UNKNOWN: `{dict(norm_conflicts)}`.",
-        "VFib is disabled in `configs/m5_training.json` (class index 5); its output remains present but is excluded from loss and predictions.",
+        "VFib (Rhythm class index 5) is excluded by the active classical-model configurations; it is not evaluated in this experiment set.",
         "The M4 Shaoxing patient ID remains the project-owner-directed record-ID proxy. Leipzig VT windows keep the source patient assignment and split.",
         "PVC/PAC negatives now rely on the explicitly approved completeness assumption for Shaoxing diagnosis codes. PTB-XL and Leipzig do not supply PVC/PAC labels in this M5 manifest.",
         "",
