@@ -16,7 +16,7 @@ filter outcome is used to choose records. Every filter is applied to the same
 original source window; source ECG files are read only.
 
 Outputs are placed in a new timestamped folder under
-`bab_3/generated_filter_quality/run_<UTC timestamp>/`:
+`paper_support/generated_filter_quality/run_<UTC timestamp>/`:
 
 - `analysis_report.md`: paper-oriented method and limitations.
 - `sample_manifest.csv`: exact records, dataset-scoped patient IDs, source

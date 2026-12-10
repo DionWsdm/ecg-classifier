@@ -29,8 +29,8 @@ from scripts.extract_ecg_features import (  # noqa: E402
 
 
 VARIANTS = ("RAW", "F0", "F1", "F2")
-RAW_FEATURE_ROOT = PROJECT_ROOT / "bab_3/generated_feature_extraction_all_leads"
-RAW_METADATA_PATH = PROJECT_ROOT / "bab_3/generated_raw_data/dataset_information.json"
+RAW_FEATURE_ROOT = PROJECT_ROOT / "paper_support/generated_feature_extraction_all_leads"
+RAW_METADATA_PATH = PROJECT_ROOT / "paper_support/generated_raw_data/dataset_information.json"
 PATIENT_SPLIT_PATH = PROJECT_ROOT / "datasets/splits/m3_patient_split_record_id_proxy.jsonl"
 LEAD_OUTPUT_FIELDS = (
     "filter_variant", "filter_config_sha256", "dataset", "record_id", "patient_id", "patient_id_source",
@@ -532,7 +532,7 @@ def _write_reports(output_root: Path, report_path: Path, validation_path: Path, 
         "",
         "## Cakupan",
         "",
-        "Ekstraksi hanya memakai tiga rekaman pilot yang telah ditetapkan: Shaoxing `JS00001`, Leipzig `x001`, dan PTB-XL `00001_hr`, 12 lead per rekaman. Tidak ada ekstraksi seluruh dataset. Data raw dibaca ulang secara read-only; keluaran raw lama di `bab_3/generated_feature_extraction_all_leads/` tidak diubah. Setiap kondisi baru disimpan di subdirektori terpisah: `raw/`, `f0/`, `f1/`, dan `f2/`.",
+        "Ekstraksi hanya memakai tiga rekaman pilot yang telah ditetapkan: Shaoxing `JS00001`, Leipzig `x001`, dan PTB-XL `00001_hr`, 12 lead per rekaman. Tidak ada ekstraksi seluruh dataset. Data raw dibaca ulang secara read-only; keluaran raw lama di `paper_support/generated_feature_extraction_all_leads/` tidak diubah. Setiap kondisi baru disimpan di subdirektori terpisah: `raw/`, `f0/`, `f1/`, dan `f2/`.",
         "",
         "Enam fitur amplitudo (mean, standar deviasi populasi, minimum, maksimum, peak-to-peak, RMS) dihitung ulang dari matriks untuk representasi masing-masing. R-peak, RR, heart rate, dan QRS juga dideteksi ulang pada setiap lead dan setiap representasi; tidak ada waveform feature yang disalin antarkondisi. Detector menggunakan salinan analisis Butterworth orde 2 5–20 Hz yang sama pada setiap input; konfigurasi F0/F1/F2 di sidecar menjelaskan filter luar yang menghasilkan representasi sinyal.",
         "",
@@ -616,7 +616,7 @@ def _write_reports(output_root: Path, report_path: Path, validation_path: Path, 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=PROJECT_ROOT / "configs/filter_config.yaml")
-    parser.add_argument("--output-dir", type=Path, default=PROJECT_ROOT / "bab_3/generated_feature_variants_pilot_validated")
+    parser.add_argument("--output-dir", type=Path, default=PROJECT_ROOT / "paper_support/generated_feature_variants_pilot_validated")
     parser.add_argument("--report", type=Path, default=PROJECT_ROOT / "reports/filtered_feature_extraction.md")
     parser.add_argument("--validation", type=Path, default=PROJECT_ROOT / "reports/filtered_feature_validation.csv")
     args = parser.parse_args()

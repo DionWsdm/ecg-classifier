@@ -45,7 +45,7 @@ RAW_FIGURES = {
 
 
 def _example_label(dataset: str) -> str:
-    info_path = PROJECT_ROOT / "bab_3/generated_raw_data/dataset_information.json"
+    info_path = PROJECT_ROOT / "paper_support/generated_raw_data/dataset_information.json"
     if not info_path.is_file():
         return "Lihat anotasi sumber"
     try:
@@ -204,8 +204,8 @@ def main() -> None:
     parser.add_argument(
         "--output-dir",
         type=Path,
-        default=PROJECT_ROOT / "bab_3/generated_data_filtering",
-        help="Direktori output; default berada di bab_3/generated_data_filtering",
+        default=PROJECT_ROOT / "paper_support/generated_data_filtering",
+        help="Direktori output; default berada di paper_support/generated_data_filtering",
     )
     args = parser.parse_args()
     config = load_config(PROJECT_ROOT / "configs/preprocessing.json")

@@ -19,11 +19,9 @@
 **/.vite/
 
 # ECG datasets and generated artifacts (not required to run the web demo)
-datasets/
-ml/datasets/
 ml/reports/
-ml/bab_3/generated_*/
-ml/bab_3/generated*/
+ml/paper_support/generated_*/
+ml/paper_support/generated*/
 
 # OS/editor files
 .DS_Store
@@ -31,50 +29,5 @@ Thumbs.db
 .idea/
 *.egg-info/
 
-# Keep only the six model bundles referenced by web/backend/config/model_registry.json.
-# All other training checkpoints, run outputs, and selected-feature exports are excluded.
+# ML training checkpoints and per-run outputs are generated locally.
 ml/checkpoints/
-!ml/checkpoints/
-
-ml/checkpoints/*
-!ml/checkpoints/m5_f0_lightgbm/
-!ml/checkpoints/m5_f2_randomforest/
-!ml/checkpoints/m5_f1_lightgbm/
-!ml/checkpoints/m5_f1_randomforest/
-!ml/checkpoints/m5_f0_xgboost/
-
-ml/checkpoints/m5_f0_lightgbm/*
-!ml/checkpoints/m5_f0_lightgbm/run_20261107T103722Z/
-ml/checkpoints/m5_f0_lightgbm/run_20261107T103722Z/*
-!ml/checkpoints/m5_f0_lightgbm/run_20261107T103722Z/models/
-ml/checkpoints/m5_f0_lightgbm/run_20261107T103722Z/models/*
-!ml/checkpoints/m5_f0_lightgbm/run_20261107T103722Z/models/F0_LightGBM_rhythm.joblib
-
-ml/checkpoints/m5_f2_randomforest/*
-!ml/checkpoints/m5_f2_randomforest/run_20261108T152251Z/
-ml/checkpoints/m5_f2_randomforest/run_20261108T152251Z/*
-!ml/checkpoints/m5_f2_randomforest/run_20261108T152251Z/models/
-ml/checkpoints/m5_f2_randomforest/run_20261108T152251Z/models/*
-!ml/checkpoints/m5_f2_randomforest/run_20261108T152251Z/models/F2_RandomForest_pvc.joblib
-
-ml/checkpoints/m5_f1_lightgbm/*
-!ml/checkpoints/m5_f1_lightgbm/run_20261108T085103Z/
-ml/checkpoints/m5_f1_lightgbm/run_20261108T085103Z/*
-!ml/checkpoints/m5_f1_lightgbm/run_20261108T085103Z/models/
-ml/checkpoints/m5_f1_lightgbm/run_20261108T085103Z/models/*
-!ml/checkpoints/m5_f1_lightgbm/run_20261108T085103Z/models/F1_LightGBM_pac.joblib
-
-ml/checkpoints/m5_f1_randomforest/*
-!ml/checkpoints/m5_f1_randomforest/run_20261108T085735Z/
-ml/checkpoints/m5_f1_randomforest/run_20261108T085735Z/*
-!ml/checkpoints/m5_f1_randomforest/run_20261108T085735Z/models/
-ml/checkpoints/m5_f1_randomforest/run_20261108T085735Z/models/*
-!ml/checkpoints/m5_f1_randomforest/run_20261108T085735Z/models/F1_RandomForest_bbb.joblib
-!ml/checkpoints/m5_f1_randomforest/run_20261108T085735Z/models/F1_RandomForest_st_elevation.joblib
-
-ml/checkpoints/m5_f0_xgboost/*
-!ml/checkpoints/m5_f0_xgboost/run_20261107T103216Z/
-ml/checkpoints/m5_f0_xgboost/run_20261107T103216Z/*
-!ml/checkpoints/m5_f0_xgboost/run_20261107T103216Z/models/
-ml/checkpoints/m5_f0_xgboost/run_20261107T103216Z/models/*
-!ml/checkpoints/m5_f0_xgboost/run_20261107T103216Z/models/F0_XGBoost_av_block.joblib

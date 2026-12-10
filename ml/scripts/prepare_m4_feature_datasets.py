@@ -17,8 +17,8 @@ from typing import Any, Iterator
 
 
 ROOT = Path(__file__).resolve().parents[1]
-RAW_ROOT = ROOT / "bab_3/generated_feature_extraction_all_leads"
-FILTERED_ROOT = ROOT / "bab_3/generated_feature_variants_pilot_validated"
+RAW_ROOT = ROOT / "paper_support/generated_feature_extraction_all_leads"
+FILTERED_ROOT = ROOT / "paper_support/generated_feature_variants_pilot_validated"
 M4_MANIFEST = ROOT / "datasets/splits/m4_baseline_raw_patient_split.jsonl"
 M5_MANIFEST = ROOT / "datasets/splits/m5_raw_training_windows.jsonl.gz"
 SPLIT_OUTPUT = ROOT / "datasets/splits/m4_feature_dataset_patient_split.jsonl"
@@ -456,7 +456,7 @@ def run() -> dict[str, Any]:
             if total and fail / total > 0.1:
                 risk_flags.append(f"{variant} {status_field} non-success rate is {fail}/{total} ({fail/total:.1%}).")
     lines = ["# M4 Feature Dataset Audit", "", "## Scope and source integrity", "",
-             "M4 now means feature dataset preparation and patient-level split. This report audits existing feature files only. The source files under `bab_3/generated_feature_extraction_all_leads/` and `bab_3/generated_feature_variants_pilot_validated/` were opened read-only; no feature extraction was rerun and no source output was changed.", "",
+             "M4 now means feature dataset preparation and patient-level split. This report audits existing feature files only. The source files under `paper_support/generated_feature_extraction_all_leads/` and `paper_support/generated_feature_variants_pilot_validated/` were opened read-only; no feature extraction was rerun and no source output was changed.", "",
              "Numeric matrices are separate by representation: RAW, F0, F1, and F2. Each matrix row is one record with each lead's feature columns. The same record is never assembled from mixed filter conditions.", "",
              "## Record coverage", "", "| Condition | Records | Records by dataset | Valid records | Patients | Matrix split coverage | Numeric feature columns | Matrix |", "|---|---:|---|---:|---:|---|---:|---|"]
     for variant in VARIANT_DIRS:

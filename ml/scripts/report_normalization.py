@@ -236,7 +236,7 @@ def generate(split_path: Path, output_dir: Path, config_output: Path) -> dict[st
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--split", type=Path, default=PROJECT_ROOT / "datasets/splits/m3_patient_split_record_id_proxy.jsonl")
-    parser.add_argument("--output-dir", type=Path, default=PROJECT_ROOT / "bab_3/generated_normalization_recordid_proxy")
+    parser.add_argument("--output-dir", type=Path, default=PROJECT_ROOT / "paper_support/generated_normalization_recordid_proxy")
     parser.add_argument(
         "--config-output",
         type=Path,

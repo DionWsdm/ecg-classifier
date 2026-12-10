@@ -1,7 +1,7 @@
 """Generate Chapter III raw ECG figures, numeric samples, and dataset facts.
 
 Run from the project root with:
-    python bab_3/penyajian.py
+    python paper_support/penyajian.py
 
 Raw payloads are decoded only for a short example window. No filtering,
 resampling, normalization, or quality rejection is applied to plotted samples.
@@ -340,8 +340,8 @@ def _write_raw_example(dataset: str, header_path: Path, output_dir: Path, numeri
         "lead_order_displayed": list(LEAD_ORDER),
         "source_label": label,
         "figure": image_path.relative_to(PROJECT_ROOT).as_posix(),
-        "digital_samples_csv": f"bab_3/generated_raw_data/raw_samples_{dataset}_{header.record_id}_digital.csv",
-        "millivolt_samples_csv": f"bab_3/generated_raw_data/raw_samples_{dataset}_{header.record_id}_mV.csv",
+        "digital_samples_csv": f"paper_support/generated_raw_data/raw_samples_{dataset}_{header.record_id}_digital.csv",
+        "millivolt_samples_csv": f"paper_support/generated_raw_data/raw_samples_{dataset}_{header.record_id}_mV.csv",
         "numeric_rows_saved": numeric_count,
         "processing_applied": "none; source ADC values decoded and scaled to mV only for display",
     }
@@ -356,7 +356,7 @@ def _markdown_report(information: dict[str, Any], examples: dict[str, Any], outp
     lines = [
         "# BAB III — Penyajian Raw Data ECG",
         "",
-        "File ini dibuat oleh `bab_3/penyajian.py`. Plot dan angka merepresentasikan sinyal sumber sebelum filtering, resampling, segmentasi model, atau normalisasi.",
+        "File ini dibuat oleh `paper_support/penyajian.py`. Plot dan angka merepresentasikan sinyal sumber sebelum filtering, resampling, segmentasi model, atau normalisasi.",
         "",
         "> Nilai CSV `digital` adalah hitungan ADC asli. CSV `mV` mengubah hitungan tersebut memakai gain/baseline header WFDB; ini konversi satuan untuk pembacaan, bukan preprocessing sinyal.",
         "",
@@ -504,7 +504,7 @@ def generate(output_dir: Path, numeric_rows: int = 5, datasets: tuple[str, ...] 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset", choices=(*DATASET_NAMES, "all"), default="all")
-    parser.add_argument("--output-dir", type=Path, default=PROJECT_ROOT / "bab_3" / "generated_raw_data")
+    parser.add_argument("--output-dir", type=Path, default=PROJECT_ROOT / "paper_support" / "generated_raw_data")
     parser.add_argument("--numeric-rows", type=int, default=5)
     args = parser.parse_args()
     if args.numeric_rows < 1:

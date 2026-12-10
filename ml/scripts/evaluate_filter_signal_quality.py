@@ -493,7 +493,7 @@ def run(config_path: Path) -> Path:
     manifest = _read_manifest(PROJECT_ROOT / config["split_manifest"], config["split"])
     selected = _select_records(manifest, config)
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    output_dir = PROJECT_ROOT / "bab_3" / "generated_filter_quality" / f"run_{timestamp}"
+    output_dir = PROJECT_ROOT / "paper_support" / "generated_filter_quality" / f"run_{timestamp}"
     output_dir.mkdir(parents=True, exist_ok=False)
     (output_dir / "analysis_config.json").write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
 

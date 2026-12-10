@@ -210,7 +210,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset", choices=(*EXAMPLES, "all"), default="all")
     parser.add_argument("--config", type=Path, default=PROJECT_ROOT / "configs/preprocessing.json")
-    parser.add_argument("--output-dir", type=Path, default=PROJECT_ROOT / "bab_3/generated_resampling_segmentation")
+    parser.add_argument("--output-dir", type=Path, default=PROJECT_ROOT / "paper_support/generated_resampling_segmentation")
     args = parser.parse_args()
     config = load_config(args.config)
     args.output_dir.mkdir(parents=True, exist_ok=True)

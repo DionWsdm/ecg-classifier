@@ -334,7 +334,7 @@ def _write_markdown_report(
         "- Configuration: `configs/filter_config.yaml` (candidate parameters, fixed record list, and selection rule).",
         "- Per-lead summary: `reports/filter_comparison_summary.csv`.",
         "- Filter functions: `src/preprocessing/filters.py`; tests: `tests/test_filters.py`.",
-        "- Graphs: `bab_3/generated_data_filtering/` (new variant files; previous Butterworth artifacts remain unchanged).",
+        "- Graphs: `paper_support/generated_data_filtering/` (new variant files; previous Butterworth artifacts remain unchanged).",
         "- Existing M3 default remains Butterworth; this pilot does not change preprocessing config or materialize filtered datasets.",
         "",
     ]
@@ -344,7 +344,7 @@ def _write_markdown_report(
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=PROJECT_ROOT / "configs/filter_config.yaml")
-    parser.add_argument("--output-dir", type=Path, default=PROJECT_ROOT / "bab_3/generated_data_filtering")
+    parser.add_argument("--output-dir", type=Path, default=PROJECT_ROOT / "paper_support/generated_data_filtering")
     parser.add_argument("--report-dir", type=Path, default=PROJECT_ROOT / "reports")
     args = parser.parse_args()
     output_dir = args.output_dir if args.output_dir.is_absolute() else PROJECT_ROOT / args.output_dir

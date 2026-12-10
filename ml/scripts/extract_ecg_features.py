@@ -902,7 +902,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset", choices=(*DATASETS, "all"), default="all")
     parser.add_argument("--limit", type=int, default=None, help="Process only the first N headers per selected dataset")
-    parser.add_argument("--output-dir", type=Path, default=PROJECT_ROOT / "bab_3/generated_feature_extraction_all_leads")
+    parser.add_argument("--output-dir", type=Path, default=PROJECT_ROOT / "paper_support/generated_feature_extraction_all_leads")
     parser.add_argument("--workers", type=int, default=8, help="Worker processes for full-corpus extraction")
     args = parser.parse_args()
     if args.limit is not None and args.limit <= 0:
